@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiverse Portal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #06040e;
+    color: #fdf4ff;
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 80px;
+  }
+
+  .bg {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(168,85,247,0.25), transparent 50%),
+      radial-gradient(ellipse at 85% 10%, rgba(236,72,153,0.15), transparent 45%),
+      #06040e;
+  }
+
+  #particles {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  }
+
+  /* Floating text */
+  .float-text {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: clamp(18px, 5vw, 26px);
+    text-shadow: 0 0 20px rgba(240,171,252,0.8);
+    animation: floatUp 2.8s ease-out forwards;
+    white-space: nowrap;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+    15%  { opacity: 1; transform: translate(-50%, -20px) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -130px) scale(0.9); }
+  }
+
+  /* Purple / Pink ripples */
+  .ripple {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 998;
+    border: 2px solid rgba(192,132,252,0.7);
+    box-shadow: 0 0 25px rgba(168,85,247,0.5), inset 0 0 15px rgba(240,171,252,0.25);
+    animation: rippleExpand 0.95s ease-out forwards;
+  }
+  .ripple.pink {
+    border-color: rgba(240,171,252,0.65);
+    box-shadow: 0 0 28px rgba(236,72,153,0.45);
+    animation-duration: 1.15s;
+  }
+  .ripple.soft {
+    border-color: rgba(196,181,253,0.5);
+    box-shadow: 0 0 20px rgba(167,139,250,0.35);
+    animation-duration: 1.3s;
+  }
+  @keyframes rippleExpand {
+    0%   { width: 0; height: 0; opacity: 1; transform: translate(-50%, -50%) scale(0.2); }
+    100% { width: 230px; height: 230px; opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  header {
+    position: sticky; top: 0; z-index: 50;
+    padding: 14px 16px;
+    background: rgba(6,4,14,0.8);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(240,180,255,0.15);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px; font-weight: 700;
+  }
+  .logo span {
+    display: block; font-size: 9px; color: #f0abfc; letter-spacing: 2.5px;
+  }
+
+  .btn {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: white; border: none; border-radius: 11px;
+    padding: 10px 15px; font-size: 13.5px; font-weight: 500; cursor: pointer;
+  }
+  .btn.secondary {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(240,180,255,0.2);
+  }
+  .btn.danger {
+    background: transparent; color: #fda4af;
+    border: 1px solid rgba(251,113,133,0.35);
+  }
+  .btn.small { padding: 7px 11px; font-size: 12.5px; }
+
+  .music-btn {
+    position: fixed;
+    bottom: 22px; right: 16px;
+    z-index: 90;
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    border: none; color: white; font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(168,85,247,0.45);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .music-btn.playing {
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(168,85,247,0.5); }
+    70%  { box-shadow: 0 0 0 14px rgba(168,85,247,0); }
+    100% { box-shadow: 0 0 0 0 rgba(168,85,247,0); }
+  }
+
+  main { max-width: 900px; margin: 0 auto; padding: 20px 14px; }
+
+  .hero {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(240,180,255,0.15);
+    border-radius: 18px;
+    padding: 28px 18px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(30px, 7vw, 46px);
+    margin-bottom: 8px;
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, #f0abfc, #c084fc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { color: rgba(253,244,255,0.55); margin-bottom: 16px; font-size: 14px; }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  .toolbar h2 {
+    font-family: 'Cormorant Garamond', serif; font-size: 20px;
+  }
+  input[type="search"] {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(240,180,255,0.18);
+    color: white; padding: 9px 12px; border-radius: 9px;
+    outline: none; max-width: 180px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 13px;
+    cursor: pointer;
+  }
+  .card:active { transform: scale(0.98); }
+  .card-media {
+    height: 140px;
+    background: #1a1030;
+  }
+  .card-media img, .card-media video {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .card-body { padding: 12px; }
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px; margin-bottom: 3px;
+  }
+  .card-desc {
+    color: rgba(253,244,255,0.5); font-size: 12.5px; margin-bottom: 6px;
+  }
+  .card-url {
+    color: #f0abfc; font-size: 11px; margin-bottom: 10px; word-break: break-all;
+  }
+  .card-actions { display: flex; gap: 7px; }
+  .card-actions .btn { flex: 1; }
+
+  #formArea, #shareArea {
+    background: rgba(16,10,26,0.92);
+    border: 1px solid rgba(240,180,255,0.15);
+    border-radius: 15px;
+    padding: 18px;
+    margin-top: 18px;
+  }
+  #formArea h2, #shareArea h2 {
+    font-family: 'Cormorant Garamond', serif; font-size: 20px; margin-bottom: 14px;
+  }
+  .form-group { margin-bottom: 11px; }
+  .form-group label {
+    display: block; font-size: 11px; color: rgba(253,244,255,0.5); margin-bottom: 4px;
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(240,180,255,0.18);
+    color: white; padding: 10px 12px; border-radius: 8px;
+    font-size: 14px; outline: none;
+  }
+  textarea { min-height: 65px; resize: vertical; }
+  .file-label {
+    display: block; width: 100%; padding: 12px;
+    border: 1px dashed rgba(240,180,255,0.25);
+    border-radius: 8px; text-align: center; margin-bottom: 6px;
+    cursor: pointer; background: rgba(255,255,255,0.03); font-size: 13px;
+  }
+  input[type="file"] { display: none; }
+  #preview { margin-top: 6px; }
+  #preview img, #preview video {
+    max-width: 100%; max-height: 130px; border-radius: 7px;
+  }
+  .hidden { display: none; }
+  .empty {
+    text-align: center; padding: 35px 15px;
+    color: rgba(253,244,255,0.45);
+    border: 1px dashed rgba(240,180,255,0.18);
+    border-radius: 13px; margin-top: 12px; font-size: 14px;
+  }
+  .msg {
+    margin-top: 10px; padding: 9px 12px; border-radius: 7px;
+    font-size: 12.5px; display: none;
+  }
+  .msg.error { background: rgba(220,38,38,0.2); color: #fca5a5; display: block; }
+  .msg.success { background: rgba(34,197,94,0.15); color: #86efac; display: block; }
+
+  #yt-player {
+    position: absolute;
+    width: 1px; height: 1px;
+    opacity: 0; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<canvas id="particles"></canvas>
+<div id="yt-player"></div>
+
+<header>
+  <div class="logo">THE MULTIVERSE<span>PORTAL</span></div>
+  <div style="display:flex; gap:7px;">
+    <button class="btn secondary" onclick="showShare()">Share</button>
+    <button class="btn" onclick="showForm()">+ Add</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Enter the <span>unknown.</span></h1>
+    <p>Tap anywhere for soft glowing circles &amp; surprises</p>
+    <button class="btn" onclick="showForm()">Create Universe</button>
+  </section>
+
+  <div class="toolbar">
+    <h2>Your Universes</h2>
+    <input type="search" id="search" placeholder="Search..." oninput="render()">
+  </div>
+
+  <div id="list"></div>
+
+  <!-- Form -->
+  <div id="formArea" class="hidden">
+    <h2>New Universe</h2>
+    <div class="form-group">
+      <label>Name *</label>
+      <input type="text" id="name" placeholder="My World">
+    </div>
+    <div class="form-group">
+      <label>Website URL *</label>
+      <input type="text" id="url" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="desc" placeholder="Optional..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Cover (small image recommended)</label>
+      <label class="file-label">
+        Choose Photo or Video
+        <input type="file" id="fileInput" accept="image/*,video/*" onchange="previewFile()">
+      </label>
+      <div id="preview"></div>
+    </div>
+    <div id="formMsg" class="msg"></div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+      <button class="btn" onclick="saveUniverse()">Save Universe</button>
+      <button class="btn secondary" onclick="hideForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Share -->
+  <div id="shareArea" class="hidden">
+    <h2>Share / Import</h2>
+    <div class="form-group">
+      <label>Your Share Code</label>
+      <textarea id="shareCode" rows="3" readonly style="font-size:11px;"></textarea>
+      <button class="btn" style="width:100%; margin-top:7px;" onclick="copyCode()">Copy Code</button>
+    </div>
+    <div class="form-group" style="margin-top:16px;">
+      <label>Paste Code to Import</label>
+      <textarea id="importCode" rows="3" placeholder="Paste here..."></textarea>
+      <button class="btn" style="width:100%; margin-top:7px;" onclick="importCode()">Import</button>
+    </div>
+    <button class="btn secondary" style="width:100%; margin-top:10px;" onclick="hideShare()">Close</button>
+  </div>
+</main>
+
+<button class="music-btn" id="musicBtn" title="Play / Pause Moonlight">🌙</button>
+
+<script>
+  // ========== PET NAMES ==========
+  const petNames = [
+    "My therapist 💔❤️‍🩹",
+    "My medicine 💔❤️‍🩹",
+    "My doctor 💔❤️‍🩹",
+    "Meriiiii deviiii jiiii 💔❤️‍🩹",
+    "Meriiiii dharm patni jiiiiii 🌚☠️🤪",
+    "Meriiiii jannnnnnnnnnnnnnn 🌚☠️🤪",
+    "Meriiiii rasmalai 🌚☠️🤪",
+    "Meriiiii darling 🌚☠️🤪",
+    "Meriiiii sweetheart 🌚☠️🤪",
+    "Meriiiii honey 🌚☠️🤪",
+    "Meriiiii sona 🌚☠️🤪",
+    "Meriiiii babygirl 🌚☠️🤪",
+    "Meriiiii goodgirl baby 🌚☠️🤪",
+    "Meriiiii princess 🌚☠️🤪",
+    "Meriiiii Queen 🌚☠️😭😭",
+    "Meriiiii malkin 🌚☠️😭😭",
+    "Meriiiii mommy 🌚☠️😭😭",
+    "Mere baccho ki ma 🌚☠️🤪",
+    "Bhais kahinki 🌚☠️😤",
+    "Gand chatoli 😤☠️",
+    "Motki kahinki 😤☠️",
+    "Mere poto ki dadi 🌚☠️🤪"
+  ];
+
+  // ========== PARTICLES ==========
+  const canvas = document.getElementById("particles");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  for (let i = 0; i < 40; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.3,
+      dx: (Math.random() - 0.5) * 0.28,
+      dy: (Math.random() - 0.5) * 0.28,
+      a: Math.random() * 0.4 + 0.1
+    });
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240,171,252,${p.a})`;
+      ctx.fill();
+      p.x += p.dx;
+      p.y += p.dy;
+      if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+    });
+    requestAnimationFrame(drawParticles);
+  }
+  drawParticles();
+
+  // ========== SPECIAL EFFECTS ==========
+  function spawnRipple(x, y) {
+    const types = ["", "pink", "soft"];
+    const r1 = document.createElement("div");
+    r1.className = "ripple " + types[Math.floor(Math.random() * types.length)];
+    r1.style.left = x + "px";
+    r1.style.top = y + "px";
+    document.body.appendChild(r1);
+    setTimeout(() => r1.remove(), 1000);
+
+    setTimeout(() => {
+      const r2 = document.createElement("div");
+      r2.className = "ripple pink";
+      r2.style.left = x + "px";
+      r2.style.top = y + "px";
+      document.body.appendChild(r2);
+      setTimeout(() => r2.remove(), 1200);
+    }, 130);
+  }
+
+  function spawnFloatText(x, y) {
+    const name = petNames[Math.floor(Math.random() * petNames.length)];
+    const el = document.createElement("div");
+    el.className = "float-text";
+    el.textContent = name;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.color = ["#f0abfc", "#c084fc", "#e879f9", "#f9a8d4", "#d8b4fe"][Math.floor(Math.random() * 5)];
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2800);
+  }
+
+  function specialEffect(x, y) {
+    spawnRipple(x, y);
+    spawnFloatText(x, y);
+  }
+
+  document.addEventListener("click", function(e) {
+    if (e.target.closest("button") || e.target.closest("input") || e.target.closest("textarea") || e.target.closest("label")) {
+      return;
+    }
+    specialEffect(e.clientX, e.clientY);
+  });
+
+  // ========== YOUTUBE MUSIC ==========
+  let ytPlayer = null;
+  let isPlaying = false;
+  const VIDEO_ID = "8F7Q-4PZCjA";
+
+  // This must be global
+  window.onYouTubeIframeAPIReady = function() {
+    ytPlayer = new YT.Player("yt-player", {
+      height: "1",
+      width: "1",
+      videoId: VIDEO_ID,
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        loop: 1,
+        playlist: VIDEO_ID,
+        modestbranding: 1,
+        rel: 0,
+        playsinline: 1
+      },
+      events: {
+        onReady: function() {
+          console.log("YouTube player ready");
+        },
+        onStateChange: function(event) {
+          if (event.data === YT.PlayerState.ENDED) {
+            ytPlayer.seekTo(0);
+            ytPlayer.playVideo();
+          }
+        },
+        onError: function(event) {
+          console.log("YouTube error:", event.data);
+          alert("Music error. Please check your internet connection.");
+        }
+      }
+    });
+  };
+
+  // Load YouTube API
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+
+  document.getElementById("musicBtn").addEventListener("click", function() {
+    if (!ytPlayer || typeof ytPlayer.playVideo !== "function") {
+      alert("Music is still loading. Please wait 2-3 seconds and try again.");
+      return;
+    }
+
+    try {
+      if (isPlaying) {
+        ytPlayer.pauseVideo();
+        isPlaying = false;
+        this.textContent = "🌙";
+        this.classList.remove("playing");
+      } else {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(75);
+        ytPlayer.playVideo();
+        isPlaying = true;
+        this.textContent = "🎵";
+        this.classList.add("playing");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Could not play music. Make sure you have internet connection.");
+    }
+  });
+
+  // ========== DATA ==========
+  let universes = [];
+  try {
+    universes = JSON.parse(localStorage.getItem("mv_data") || "[]");
+  } catch (e) {
+    universes = [];
+  }
+
+  let currentMedia = null;
+  let currentMediaType = null;
+
+  function showMsg(text, type) {
+    const el = document.getElementById("formMsg");
+    el.textContent = text;
+    el.className = "msg " + type;
+  }
+  function clearMsg() {
+    document.getElementById("formMsg").className = "msg";
+  }
+
+  function escapeHtml(t) {
+    return String(t || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function render() {
+    const list = document.getElementById("list");
+    const q = (document.getElementById("search").value || "").toLowerCase();
+    let filtered = universes;
+
+    if (q) {
+      filtered = universes.filter(u =>
+        (u.name || "").toLowerCase().includes(q) ||
+        (u.desc || "").toLowerCase().includes(q) ||
+        (u.url || "").toLowerCase().includes(q)
+      );
+    }
+
+    filtered = [...filtered].sort((a, b) => (b.created || 0) - (a.created || 0));
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty">No universes yet.<br>Click “+ Add”</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(u => {
+      const idx = universes.findIndex(x => x.created === u.created);
+      let media = "";
+      if (u.media) {
+        if (u.mediaType === "video") {
+          media = `<div class="card-media"><video src="${u.media}" muted loop playsinline autoplay></video></div>`;
+        } else {
+          media = `<div class="card-media"><img src="${u.media}"></div>`;
+        }
+      }
+
+      return `
+        <div class="card">
+          ${media}
+          <div class="card-body">
+            <div class="card-title">${escapeHtml(u.name)}</div>
+            <div class="card-desc">${escapeHtml(u.desc || "")}</div>
+            <div class="card-url">${escapeHtml(u.url)}</div>
+            <div class="card-actions">
+              <button class="btn small" onclick="event.stopPropagation(); window.open('${u.url}', '_blank')">Open</button>
+              <button class="btn danger small" onclick="event.stopPropagation(); deleteUniverse(${idx})">Delete</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function showForm() {
+    clearMsg();
+    document.getElementById("formArea").classList.remove("hidden");
+    document.getElementById("shareArea").classList.add("hidden");
+  }
+
+  function hideForm() {
+    document.getElementById("formArea").classList.add("hidden");
+    document.getElementById("name").value = "";
+    document.getElementById("url").value = "";
+    document.getElementById("desc").value = "";
+    document.getElementById("preview").innerHTML = "";
+    document.getElementById("fileInput").value = "";
+    currentMedia = null;
+    currentMediaType = null;
+    clearMsg();
+  }
+
+  function compressImage(file, maxWidth = 700, quality = 0.55) {
+    return new Promise((resolve) => {
+      if (!file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.readAsDataURL(file);
+        return;
+      }
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = e => {
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round(h * maxWidth / w);
+            w = maxWidth;
+          }
+          c.width = w;
+          c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function previewFile() {
+    const file = document.getElementById("fileInput").files[0];
+    if (!file) return;
+
+    if (file.size > 6 * 1024 * 1024) {
+      showMsg("File too large. Choose a smaller image.", "error");
+      return;
+    }
+
+    showMsg("Processing...", "success");
+
+    try {
+      if (file.type.startsWith("image/")) {
+        currentMedia = await compressImage(file);
+        currentMediaType = "image";
+        document.getElementById("preview").innerHTML = `<img src="${currentMedia}" style="max-width:100%;max-height:130px;border-radius:7px;">`;
+      } else {
+        showMsg("Videos take a lot of space. Prefer photos.", "error");
+        const reader = new FileReader();
+        reader.onload = e => {
+     
